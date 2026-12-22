@@ -1,0 +1,37 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: unpack
+        run: |
+          python3 - <<'EOF'
+          import os, re
+          cur = None
+          for line in open('all.txt', encoding='utf-8'):
+              m = re.match(r'^===FILE: (.+?)===\s*$', line)
+              if m:
+                  cur = m.group(1).strip()
+                  d = os.path.dirname(cur)
+                  if d: os.makedirs(d, exist_ok=True)
+                  open(cur, 'w', encoding='utf-8').write('')
+                  continue
+              if cur:
+                  open(cur, 'a', encoding='utf-8').write(line)
+          print('unpacked')
+          EOF
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - run: gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
