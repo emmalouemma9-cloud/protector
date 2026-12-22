@@ -227,7 +227,7 @@ import org.webrtc.*
 import java.util.UUID
 
 object Config {
-    const val SERVER = "https://REPLACE-ME.onrender.com"
+    const val SERVER = "https://protector-1-y8em.onrender.com"
 }
 
 class ControlService : AccessibilityService() {
